@@ -124,6 +124,23 @@ describe('DepositAssetPicker', () => {
     expect(listedRows(dialog)).toEqual(['USDC on Base', 'USDC on Ethereum', 'USDT on Ethereum']);
   });
 
+  it('drops "All networks" when the vault is on one chain, which is then selected and named once', async () => {
+    render(
+      <DepositAssetPicker
+        identities={[USDC_SEPOLIA, USDT_SEPOLIA]}
+        selected={USDC_SEPOLIA}
+        onSelect={vi.fn()}
+        isDisabled={false}
+      />
+    );
+    const dialog = await openDialog();
+
+    const networks = within(dialog).getByRole('radiogroup', { name: 'Networks' });
+    expect(within(networks).queryByRole('radio', { name: /All networks/ })).toBeNull();
+    expect(within(networks).getByRole('radio', { name: 'Ethereum 2', checked: true })).toBeTruthy();
+    expect(listedRows(dialog)).toEqual(['USDC', 'USDT']);
+  });
+
   it('filters to one network, whose rows then name the coin alone, and hands back the chosen vault', async () => {
     const { onSelect } = renderPicker();
     const dialog = await openDialog();

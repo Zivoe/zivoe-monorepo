@@ -121,7 +121,7 @@ function DepositAssetPickerPanes({
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
-  const [network, setNetwork] = useState<NetworkFilter>('all');
+  const [chosenNetwork, setNetwork] = useState<NetworkFilter>('all');
   const [search, setSearch] = useState('');
   const networksHeadingId = useId();
 
@@ -132,6 +132,10 @@ function DepositAssetPickerPanes({
   const rows = [...liveRows].sort((a, b) => rank(a) - rank(b));
 
   const groups = groupRowsByChain(rows);
+  // One chain has nothing to filter: "All networks" would repeat it, so the
+  // rail shows that chain alone, selected.
+  const onlyChain = groups.length === 1 ? groups[0]?.chain : undefined;
+  const network = onlyChain ?? chosenNetwork;
   // A single-selection toggle group (a radio group to assistive tech); the
   // lookup keeps the filter typed without a cast.
   const filters: Array<NetworkFilter> = ['all', ...groups.map((group) => group.chain)];
@@ -188,12 +192,14 @@ function DepositAssetPickerPanes({
             aria-labelledby={networksHeadingId}
             className="flex flex-col gap-1"
           >
-            <NetworkButton
-              id="all"
-              count={rows.length}
-              label="All networks"
-              icon={<AllNetworksIcon chains={groups.map((group) => group.chain)} />}
-            />
+            {!onlyChain && (
+              <NetworkButton
+                id="all"
+                count={rows.length}
+                label="All networks"
+                icon={<AllNetworksIcon chains={groups.map((group) => group.chain)} />}
+              />
+            )}
             {groups.map((group) => (
               <NetworkButton
                 key={group.chain}
