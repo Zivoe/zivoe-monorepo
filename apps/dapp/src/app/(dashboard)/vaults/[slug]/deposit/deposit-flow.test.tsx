@@ -904,13 +904,13 @@ describe('DepositFlow with two stablecoins on one chain', () => {
 
   it('starts the amount over when the coin changes, so an 18-decimal value is never rounded into a 6-decimal coin', async () => {
     // Ethereum-style pairing: an 18-decimal coin beside 6-decimal USDC.
-    const usd1 = identityOnChain(TEST_IDENTITY, 'sepolia', {
+    const usdt18 = identityOnChain(TEST_IDENTITY, 'sepolia', {
       address: USDT_IDENTITY.centrifugeVault.address,
       asset: { address: USDT_ADDRESS as `0x${string}`, symbol: 'USDT', decimals: 18 }
     });
     render(
       <JotaiProvider>
-        <ZivoeVaultIdentityProvider identities={[usd1, TEST_IDENTITY]} status="Open">
+        <ZivoeVaultIdentityProvider identities={[usdt18, TEST_IDENTITY]} status="Open">
           <EarnDialogProvider>
             <DepositFlow />
           </EarnDialogProvider>

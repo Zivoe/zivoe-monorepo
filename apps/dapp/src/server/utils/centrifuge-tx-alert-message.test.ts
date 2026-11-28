@@ -110,14 +110,13 @@ describe('resolveDepositAssetDisplay', () => {
     ).toEqual({ symbol: 'USDC', decimals: 18 });
   });
 
-  it("names the mainnet USDT and USD1 vaults by address, at each chain's own scale — and nothing where the asset is unnamed", () => {
+  it("names the mainnet USDT vaults by address, at each chain's own scale — and nothing where the asset is unnamed", () => {
     const resolve = (chainId: number, assetAddress: string | null) =>
       resolveDepositAssetDisplay({ event: event({ chainId, assetAddress }), shareClassKey: 'zsmb' });
 
     expect(resolve(1, '0xdac17f958d2ee523a2206206994597c13d831ec7')).toEqual({ symbol: 'USDT', decimals: 6 });
-    expect(resolve(1, '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d')).toEqual({ symbol: 'USD1', decimals: 18 });
     expect(resolve(56, '0x55d398326f99059ff775485246999027b3197955')).toEqual({ symbol: 'USDT', decimals: 18 });
-    // Three vaults on Ethereum: an event naming no asset cannot be placed.
+    // Two vaults on Ethereum: an event naming no asset cannot be placed.
     expect(resolve(1, null)).toBeNull();
   });
 

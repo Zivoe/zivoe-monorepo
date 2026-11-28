@@ -10,7 +10,6 @@ import { BASE_URL } from '@/server/utils/base-url';
 const TOKEN_ICON_URL_BY_SYMBOL: Record<DepositAssetSymbol | ShareClassSymbol, string> = {
   USDC: `${BASE_URL}/email-icons/usdc.png`,
   USDT: `${BASE_URL}/email-icons/usdt.png`,
-  USD1: `${BASE_URL}/email-icons/usd1.png`,
   EURC: `${BASE_URL}/email-icons/eurc.png`,
   zSMB: `${BASE_URL}/email-icons/zsmb.png`
 };

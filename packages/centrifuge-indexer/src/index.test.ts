@@ -262,12 +262,11 @@ describe('share-class catalog', () => {
     ]);
   });
 
-  it("lists Ethereum's three mainnet vaults in product order — USDC first, then Tether's legacy-approval USDT, then USD1", () => {
+  it("lists Ethereum's two mainnet vaults in product order — USDC first, then Tether's legacy-approval USDT", () => {
     const identities = listShareClassChainIdentities({ chain: 'ethereum', key: 'zsmb' });
     expect(identities.map(({ centrifugeVaultAddress, asset }) => [centrifugeVaultAddress, asset.symbol])).toEqual([
       ['0xD3A4fe3E0d0b89fFaf43D296727540C23de6d639', 'USDC'],
-      ['0x4A60fba0Eb167f3Bf85eEf410e597397A644e2a8', 'USDT'],
-      ['0x818216d2A3AAAFfAD3060A67f4c5bc034Aa74338', 'USD1']
+      ['0x4A60fba0Eb167f3Bf85eEf410e597397A644e2a8', 'USDT']
     ]);
     expect(identities[1]?.asset).toEqual({
       address: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
@@ -278,8 +277,7 @@ describe('share-class catalog', () => {
     // The class-wide listing dedupes by product symbol: USDT0 and USDt read as USDT.
     expect(listDepositAssets({ environment: 'mainnet', key: 'zsmb' }).map(({ symbol }) => symbol)).toEqual([
       'USDC',
-      'USDT',
-      'USD1'
+      'USDT'
     ]);
   });
 

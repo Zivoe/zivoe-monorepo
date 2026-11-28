@@ -198,7 +198,7 @@ export function DepositFlow() {
   // An amount is typed against one coin on one chain: its balance, capacity
   // and scale all change with the Centrifuge vault. Kept, a value with more
   // decimals than the new coin carries would be rounded silently at signing
-  // (0.1234567 USD1 reads as 0.123457 USDC), so the field starts over.
+  // (0.1234567 of an 18-decimal coin reads as 0.123457 USDC), so the field starts over.
   useEffect(() => {
     form.resetField('deposit');
   }, [selectedChain, centrifugeVault.address, form]);

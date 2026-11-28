@@ -163,10 +163,6 @@ export const SHARE_CLASSES = {
                   decimals: 6,
                   approval: 'legacy'
                 }
-              },
-              {
-                address: '0x818216d2A3AAAFfAD3060A67f4c5bc034Aa74338',
-                asset: { address: '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', symbol: 'USD1', decimals: 18 }
               }
             ]
           },
@@ -293,10 +289,6 @@ export const SHARE_CLASSES = {
               {
                 address: '0x77abFc98e40862922550E593E71C1c38f31E00E9',
                 asset: { address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', decimals: 18 }
-              },
-              {
-                address: '0x818216d2A3AAAFfAD3060A67f4c5bc034Aa74338',
-                asset: { address: '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', symbol: 'USD1', decimals: 18 }
               }
             ]
           },

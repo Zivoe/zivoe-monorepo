@@ -1,5 +1,5 @@
 import { SHARE_CLASSES } from '@zivoe/centrifuge-indexer';
-import { EurcIcon, Usd1Icon, UsdcIcon, UsdtIcon } from '@zivoe/ui/icons';
+import { EurcIcon, UsdcIcon, UsdtIcon } from '@zivoe/ui/icons';
 
 import { type DepositToken, type ShareToken } from '@/types/constants';
 
@@ -23,11 +23,6 @@ const DEPOSIT_TOKEN_INFO: Record<DepositToken, TokenInfo> = {
     label: 'USDT',
     description: 'Tether USD',
     icon: <UsdtIcon />
-  },
-  USD1: {
-    label: 'USD1',
-    description: 'World Liberty Financial USD',
-    icon: <Usd1Icon />
   },
   EURC: {
     label: 'EURC',
