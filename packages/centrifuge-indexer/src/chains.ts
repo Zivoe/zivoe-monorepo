@@ -23,7 +23,7 @@ import {
  *   production).
  * - A CHAIN is one spoke network inside an environment, where share-class
  *   token instances and Centrifuge vaults are actually deployed. A deployment
- *   activates every chain of its environment.
+ *   activates the chains of its environment some share class is live on.
  *
  * Hub-level facts (pool ids, share-class ids, prices, NAV) are identical
  * across every chain of an environment; token and Centrifuge-vault addresses

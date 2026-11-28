@@ -1,13 +1,16 @@
 import 'server-only';
 
-import { type DepositAssetSymbol, type ShareClassSymbol } from '@zivoe/centrifuge-indexer';
+import { type ShareClassSymbol } from '@zivoe/centrifuge-indexer';
+
+import { type DisplayedDepositToken } from '@/types/constants';
 
 import { BASE_URL } from '@/server/utils/base-url';
 
 // Token icon URLs (self-hosted PNGs in public/email-icons/), keyed by the
-// catalog's symbols so a new stablecoin or share class fails the build until
-// it has an icon here, enforced like token-info.tsx.
-const TOKEN_ICON_URL_BY_SYMBOL: Record<DepositAssetSymbol | ShareClassSymbol, string> = {
+// catalog's symbols (plus USDT, kept while its vaults are retired) so a new
+// stablecoin or share class fails the build until it has an icon here,
+// enforced like token-info.tsx.
+const TOKEN_ICON_URL_BY_SYMBOL: Record<DisplayedDepositToken | ShareClassSymbol, string> = {
   USDC: `${BASE_URL}/email-icons/usdc.png`,
   USDT: `${BASE_URL}/email-icons/usdt.png`,
   EURC: `${BASE_URL}/email-icons/eurc.png`,

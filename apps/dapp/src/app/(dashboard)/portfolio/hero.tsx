@@ -78,7 +78,7 @@ export function PortfolioHero({
         <div className={HERO_CLASSES.status}>
           {failedChains.length > 0 ? (
             <p role="status" className="text-small">
-              {/* Every chain failing at once is one outage (the indexer every vault resolves through), not eleven. */}
+              {/* Every chain failing at once is one outage (the indexer every vault resolves through), not one per chain. */}
               {everyChainFailed
                 ? `Could not load your ${failedReadsLabel(portfolio)}.`
                 : `Could not load ${chainNames(failedChains)}; this figure leaves ${failedChains.length === 1 ? 'it' : 'them'} out.`}{' '}

@@ -4,30 +4,37 @@ import {
   CENTRIFUGE_CHAINS,
   type CentrifugeChain,
   type DepositAsset,
-  chainsOfEnvironment,
   getChainDeployment,
   getChainId,
-  getChainRpcUrls as getChainRpcUrlsFor
+  getChainRpcUrls as getChainRpcUrlsFor,
+  listActiveChains
 } from '@zivoe/centrifuge-indexer';
 
 import { env } from '@/env';
 
 /**
  * The deployment's environment, NODE_ENV-style: testnet for development
- * and previews, mainnet for production. Every chain of the environment is
- * active; which of them a Zivoe Vault actually serves is the catalog's
- * business (its per-chain `status`), not the env var's.
+ * and previews, mainnet for production.
  */
 export const ACTIVE_ENVIRONMENT = env.NEXT_PUBLIC_CHAIN_ENV;
 
-export const ACTIVE_CHAINS: Array<CentrifugeChain> = chainsOfEnvironment(ACTIVE_ENVIRONMENT);
+/**
+ * The environment's chains some share class is live on. The catalog decides,
+ * not the registry: a chain defined in chains.ts with no live vault (kept so
+ * its vaults can come back) is not offered to the wallet, the SDK or the
+ * whitelist checks.
+ */
+export const ACTIVE_CHAINS: Array<CentrifugeChain> = listActiveChains(ACTIVE_ENVIRONMENT);
 
 const [firstActiveChain] = ACTIVE_CHAINS;
-// Unreachable — both environments carry chains — but it types the export.
-if (!firstActiveChain) throw new Error(`Environment "${ACTIVE_ENVIRONMENT}" has no chains.`);
+// A deployment with nothing live is a misconfigured cutover: fail the build/boot loudly.
+if (!firstActiveChain)
+  throw new Error(
+    `No share class is live on any "${ACTIVE_ENVIRONMENT}" chain. Mark a catalog chain entry live before deploying.`
+  );
 
 /**
- * The environment's canonical chain (ethereum / sepolia) — the fallback for
+ * The first active chain (ethereum / sepolia today) — the fallback for
  * chain-agnostic surfaces only (analytics chain_id, the archived server
  * client). NOT the flow selectors' default: those default to the Zivoe
  * Vault's own first live chain, which can differ once a launch is staged.

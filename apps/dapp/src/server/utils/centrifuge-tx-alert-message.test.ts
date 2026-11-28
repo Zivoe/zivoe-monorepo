@@ -14,8 +14,8 @@ import {
 vi.mock('@zivoe/ui/core/sonner', () => ({ toast: vi.fn(), Toaster: () => null }));
 
 // Lets a test stand in an 18-decimal USDC (BNB Smart Chain's Binance-Peg
-// shape) on ANY chain id: BNB is the catalog's only such chain today, and the
-// renderers must scale by the event chain's instance, never by a constant.
+// shape, retired for now) on ANY chain id: the renderers must scale by the
+// event chain's instance, never by a constant.
 const mocks = vi.hoisted(() => ({ eighteenDecimalUsdcChain: undefined as string | undefined }));
 vi.mock(import('@zivoe/centrifuge-indexer'), async (importOriginal) => {
   const actual = await importOriginal();
@@ -47,8 +47,8 @@ function event(overrides: Partial<InvestorTransactionEvent> = {}): InvestorTrans
     txHash: '0xccdab4d1b295d7a91f437ae2d9840b914cc8b94009c4edae1b44284f68cc619e',
     chainName: 'ethereum',
     explorerUrl: 'https://etherscan.io',
-    // Ethereum's USDC: the live feed always names the asset, and the mainnet
-    // chains now carry several vaults, so an unnamed one resolves to nothing.
+    // Ethereum's USDC: the live feed always names the asset, which is what
+    // picks the coin on a chain with several vaults.
     assetAddress: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
     ...overrides
   };
@@ -101,23 +101,15 @@ describe('resolveDepositAssetDisplay', () => {
     });
   });
 
-  it("reads BNB Smart Chain at 18 decimals off the real catalog — the one live chain whose USDC is not Circle's", () => {
-    expect(
-      resolveDepositAssetDisplay({
-        event: event({ chainId: 56, assetAddress: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d' }),
-        shareClassKey: 'zsmb'
-      })
-    ).toEqual({ symbol: 'USDC', decimals: 18 });
-  });
-
-  it("names the mainnet USDT vaults by address, at each chain's own scale — and nothing where the asset is unnamed", () => {
+  it('names nothing for a retired vault, and reads an unnamed asset as the one vault Ethereum has left', () => {
     const resolve = (chainId: number, assetAddress: string | null) =>
       resolveDepositAssetDisplay({ event: event({ chainId, assetAddress }), shareClassKey: 'zsmb' });
 
-    expect(resolve(1, '0xdac17f958d2ee523a2206206994597c13d831ec7')).toEqual({ symbol: 'USDT', decimals: 6 });
-    expect(resolve(56, '0x55d398326f99059ff775485246999027b3197955')).toEqual({ symbol: 'USDT', decimals: 18 });
-    // Two vaults on Ethereum: an event naming no asset cannot be placed.
-    expect(resolve(1, null)).toBeNull();
+    // Ethereum's USDT vault and BNB Chain's USDC vault are out of the catalog.
+    expect(resolve(1, '0xdac17f958d2ee523a2206206994597c13d831ec7')).toBeNull();
+    expect(resolve(56, '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d')).toBeNull();
+    // One vault on Ethereum: an event naming no asset is unambiguous.
+    expect(resolve(1, null)).toEqual({ symbol: 'USDC', decimals: 6 });
   });
 
   it("picks the vault by the event's asset address, case-insensitively, and refuses an asset the class does not accept there", () => {
