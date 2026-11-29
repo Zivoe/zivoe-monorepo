@@ -124,6 +124,23 @@ describe('DepositAssetPicker', () => {
     expect(listedRows(dialog)).toEqual(['USDC on Base', 'USDC on Ethereum', 'USDT on Ethereum']);
   });
 
+  it('drops "All networks" when the vault is on one chain, which is then selected and named once', async () => {
+    render(
+      <DepositAssetPicker
+        identities={[USDC_SEPOLIA, USDT_SEPOLIA]}
+        selected={USDC_SEPOLIA}
+        onSelect={vi.fn()}
+        isDisabled={false}
+      />
+    );
+    const dialog = await openDialog();
+
+    const networks = within(dialog).getByRole('radiogroup', { name: 'Networks' });
+    expect(within(networks).queryByRole('radio', { name: /All networks/ })).toBeNull();
+    expect(within(networks).getByRole('radio', { name: 'Ethereum 2', checked: true })).toBeTruthy();
+    expect(listedRows(dialog)).toEqual(['USDC', 'USDT']);
+  });
+
   it('filters to one network, whose rows then name the coin alone, and hands back the chosen vault', async () => {
     const { onSelect } = renderPicker();
     const dialog = await openDialog();
@@ -144,38 +161,38 @@ describe('DepositAssetPicker', () => {
   });
 
   it('keeps two chains apart when their vaults share one address, and hands back the one clicked', async () => {
-    // Deterministic deployment puts USD1's vault at one address on Ethereum
-    // and BNB Smart Chain; keyed by address alone, the rows would collide.
+    // Deterministic deployment can put a coin's vault at one address on
+    // several chains; keyed by address alone, the rows would collide.
     const SHARED = '0xd1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1';
-    const usd1Sepolia = identityOnChain(FIXTURE_IDENTITY, 'sepolia', {
+    const usdtSepolia = identityOnChain(FIXTURE_IDENTITY, 'sepolia', {
       address: SHARED,
-      asset: { address: '0xe1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1', symbol: 'USD1', decimals: 18 }
+      asset: { address: '0xe1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1', symbol: 'USDT', decimals: 18 }
     });
-    const usd1Base = identityOnChain(FIXTURE_IDENTITY, 'base-sepolia', {
+    const usdtBase = identityOnChain(FIXTURE_IDENTITY, 'base-sepolia', {
       address: SHARED,
-      asset: { address: '0xe2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2', symbol: 'USD1', decimals: 6 }
+      asset: { address: '0xe2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2', symbol: 'USDT', decimals: 6 }
     });
     const onSelect = vi.fn();
     render(
       <DepositAssetPicker
-        identities={[usd1Sepolia, usd1Base]}
-        selected={usd1Sepolia}
+        identities={[usdtSepolia, usdtBase]}
+        selected={usdtSepolia}
         onSelect={onSelect}
         isDisabled={false}
       />
     );
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Select token to deposit, currently USD1 on Ethereum' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Select token to deposit, currently USDT on Ethereum' }));
     });
     const dialog = screen.getByRole('dialog');
 
-    expect(within(dialog).getByText('USD1 on Ethereum')).toBeTruthy();
-    expect(within(dialog).getByText('USD1 on Base')).toBeTruthy();
+    expect(within(dialog).getByText('USDT on Ethereum')).toBeTruthy();
+    expect(within(dialog).getByText('USDT on Base')).toBeTruthy();
 
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: /USD1 on Base/ }));
+      fireEvent.click(within(dialog).getByRole('button', { name: /USDT on Base/ }));
     });
-    expect(onSelect).toHaveBeenCalledWith(usd1Base);
+    expect(onSelect).toHaveBeenCalledWith(usdtBase);
   });
 
   it('searches the coin, never the network', async () => {

@@ -2,9 +2,9 @@ import 'server-only';
 
 import { createPublicClient, fallback, http, isErc6492Signature } from 'viem';
 
-import { type CentrifugeChain } from '@zivoe/centrifuge-indexer';
+import { type CentrifugeChain, getChainDeployment } from '@zivoe/centrifuge-indexer';
 
-import { chainOfChainId, getChainRpcUrls, getViemChain, isActiveChainId } from '@/lib/chains';
+import { ACTIVE_ENVIRONMENT, chainOfChainId, getChainRpcUrls, getViemChain, isActiveChainId } from '@/lib/chains';
 
 import { type ChainPort } from './wallet-link';
 import { listMembershipTargets, readAddressesMembership } from './wallet-link-membership';
@@ -29,7 +29,7 @@ export function createChainTransport(urls: ReadonlyArray<string>) {
 }
 
 /**
- * The ChainPort over viem: one public client per active chain, built once
+ * The ChainPort over viem: one public client per chain it reads, built once
  * per instance (not through React's request cache — the reconcile runs
  * outside a render). `verifyTypedData` on a public client is the
  * contract-aware check: an EOA by recovery, a deployed smart wallet through
@@ -72,9 +72,11 @@ export function createViemChainPort(): ChainPort {
     async isSmartAccount({ chainId, address, signature }) {
       // A wallet not deployed yet has no code to find; its ERC-6492 signature is what says so.
       if (isErc6492Signature(signature)) return true;
-      // A chain this deployment no longer serves cannot be asked; the request still goes out, unflagged.
+      // Asked on the signing chain, active or not: a link signed on a chain
+      // since retired (still in the registry) keeps its Smart account flag.
+      // Another environment's chain cannot be asked; the request still goes out, unflagged.
       const chain = chainOfChainId(chainId);
-      if (!chain || !isActiveChainId(chainId)) return false;
+      if (!chain || getChainDeployment(chain).environment !== ACTIVE_ENVIRONMENT) return false;
       // Best effort: the answer is one label on an operator line. A chain that
       // cannot be read must not fail the delivery that carries it, or an RPC
       // outage would spend the Outbox's retries and lose the request — but it

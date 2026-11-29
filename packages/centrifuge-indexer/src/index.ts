@@ -20,6 +20,7 @@ export {
   getShareClassChainIdentity,
   getShareClassIdentity,
   listDepositAssets,
+  listActiveChains,
   listLiveChains,
   listShareClassChainIdentities,
   listShareClassKeys,

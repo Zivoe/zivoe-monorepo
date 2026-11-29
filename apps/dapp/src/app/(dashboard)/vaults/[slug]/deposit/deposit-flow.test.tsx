@@ -789,11 +789,17 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     );
   }
 
+  // The picker's rows, in order: one chain is named by its rail, so each row names the coin alone.
+  const coinRows = () =>
+    screen
+      .getAllByText(/^US(DC|DT)$/)
+      .filter((label) => label.closest('button')?.textContent?.includes('Balance'))
+      .map((label) => label.textContent);
+
   it("lists both coins under the chain, each with the wallet's balance of that coin", () => {
     renderTwoAssetFlow();
 
-    expect(screen.getByText('USDC on Ethereum')).toBeTruthy();
-    expect(screen.getByText('USDT on Ethereum')).toBeTruthy();
+    expect(coinRows()).toEqual(['USDC', 'USDT']);
     expect(screen.getByText('10.00')).toBeTruthy();
     expect(screen.getByText('7.00')).toBeTruthy();
   });
@@ -802,10 +808,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     mocks.usdtBalance = 20_000000n;
     renderTwoAssetFlow();
 
-    expect(screen.getAllByText(/ on Ethereum/).map((row) => row.textContent)).toEqual([
-      'USDT on Ethereum',
-      'USDC on Ethereum'
-    ]);
+    expect(coinRows()).toEqual(['USDT', 'USDC']);
   });
 
   it('orders by amount, not raw units, when the coins have different decimals', () => {
@@ -826,10 +829,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
       </JotaiProvider>
     );
 
-    expect(screen.getAllByText(/ on Ethereum/).map((row) => row.textContent)).toEqual([
-      'USDC on Ethereum',
-      'USDT on Ethereum'
-    ]);
+    expect(coinRows()).toEqual(['USDC', 'USDT']);
   });
 
   it("opens on the chain's default (first) coin and needs no network switch to change coin", async () => {
@@ -838,7 +838,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     // USDC first: the catalog order is the default.
     expect(screen.getAllByRole('button', { name: 'USDC Ethereum' }).length).toBeGreaterThan(0);
 
-    await press('USDT on Ethereum Tether USD Balance: 7.00');
+    await press('USDT Tether USD Balance: 7.00');
 
     // Same chain, so the action stays a deposit action — never the switch.
     expect(screen.getAllByRole('button', { name: 'USDT Ethereum' }).length).toBeGreaterThan(0);
@@ -852,7 +852,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     mocks.allowance = 500000n;
     renderTwoAssetFlow();
 
-    await press('USDT on Ethereum Tether USD Balance: 7.00');
+    await press('USDT Tether USD Balance: 7.00');
     await act(async () => enterAmount('1'));
     await press('Approve');
 
@@ -873,7 +873,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     mocks.allowance = 2_000000n;
     renderTwoAssetFlow();
 
-    await press('USDT on Ethereum Tether USD Balance: 7.00');
+    await press('USDT Tether USD Balance: 7.00');
     await act(async () => enterAmount('1'));
     await press('Deposit');
 
@@ -885,7 +885,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     mocks.capacity = 100_000000n;
     renderTwoAssetFlow();
 
-    await press('USDT on Ethereum Tether USD Balance: 7.00');
+    await press('USDT Tether USD Balance: 7.00');
 
     fireEvent.click(getButton('Max'));
     expect(getInput('Deposit').value).toBe('7');
@@ -904,13 +904,13 @@ describe('DepositFlow with two stablecoins on one chain', () => {
 
   it('starts the amount over when the coin changes, so an 18-decimal value is never rounded into a 6-decimal coin', async () => {
     // Ethereum-style pairing: an 18-decimal coin beside 6-decimal USDC.
-    const usd1 = identityOnChain(TEST_IDENTITY, 'sepolia', {
+    const usdt18 = identityOnChain(TEST_IDENTITY, 'sepolia', {
       address: USDT_IDENTITY.centrifugeVault.address,
       asset: { address: USDT_ADDRESS as `0x${string}`, symbol: 'USDT', decimals: 18 }
     });
     render(
       <JotaiProvider>
-        <ZivoeVaultIdentityProvider identities={[usd1, TEST_IDENTITY]} status="Open">
+        <ZivoeVaultIdentityProvider identities={[usdt18, TEST_IDENTITY]} status="Open">
           <EarnDialogProvider>
             <DepositFlow />
           </EarnDialogProvider>
@@ -923,7 +923,7 @@ describe('DepositFlow with two stablecoins on one chain', () => {
     await act(async () => enterAmount('0.1234567'));
     expect(getInput('Deposit').value).toBe('0.1234567');
 
-    await press('USDC on Ethereum USD Coin Balance: 10.00');
+    await press('USDC USD Coin Balance: 10.00');
 
     expect(getInput('Deposit').value).toBe('');
   });

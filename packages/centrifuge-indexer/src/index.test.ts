@@ -17,6 +17,7 @@ import {
   getChainId,
   getShareClassChainIdentity,
   getShareClassIdentity,
+  listActiveChains,
   listDepositAssets,
   listLiveChains,
   listShareClassChainIdentities,
@@ -121,91 +122,6 @@ describe('share-class catalog', () => {
     });
   });
 
-  it('resolves the second mainnet chain with its deterministically shared token address', () => {
-    expect(defaultIdentityOn('pharos')).toEqual({
-      key: 'zsmb',
-      symbol: 'zSMB',
-      decimals: 18,
-      poolId: '281474976710674',
-      scId: '0x00010000000000120000000000000002',
-      chain: 'pharos',
-      chainId: 1672,
-      shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-      centrifugeVaultAddress: '0x63D2b3596510b95CF02D921f21BaC19d31c9A4c6',
-      asset: { address: '0xC879C018dB60520F4355C26eD1a6D572cdAC1815', symbol: 'USDC', decimals: 6 }
-    });
-  });
-
-  it('resolves the third mainnet chain with its deterministically shared token address', () => {
-    expect(defaultIdentityOn('base')).toEqual({
-      key: 'zsmb',
-      symbol: 'zSMB',
-      decimals: 18,
-      poolId: '281474976710674',
-      scId: '0x00010000000000120000000000000002',
-      chain: 'base',
-      chainId: 8453,
-      shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-      centrifugeVaultAddress: '0x47902c2D7F2Ee443B5DCb2DA7cFA619b194B79d3',
-      asset: { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', decimals: 6 }
-    });
-  });
-
-  it('resolves the fourth mainnet chain with its deterministically shared token address', () => {
-    expect(defaultIdentityOn('arbitrum')).toEqual({
-      key: 'zsmb',
-      symbol: 'zSMB',
-      decimals: 18,
-      poolId: '281474976710674',
-      scId: '0x00010000000000120000000000000002',
-      chain: 'arbitrum',
-      chainId: 42161,
-      shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-      centrifugeVaultAddress: '0x2Aed63Ebf806B9C767e94F6F305ff628B59D454E',
-      asset: { address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', symbol: 'USDC', decimals: 6 }
-    });
-  });
-
-  it.each([
-    ['avalanche', 43114, '0x3CAf4235Eb6d322aB38B0C3a49abD786D1eB4b31', '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E'],
-    ['optimism', 10, '0x991de0203E455dfC4B8f38F7c333487c16aDdE55', '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'],
-    ['hyperliquid', 999, '0x8839273d6e0901Bbb5F674F8C4CDC6f5C1915042', '0xb88339CB7199b77E23DB6E890353E22632Ba630f'],
-    ['xlayer', 196, '0xde9A47aB87ED1a08B727009AF570381f7B7F6edF', '0xB6CEceAB302E2E4948951eE7843FC24E92933061'],
-    ['monad', 143, '0xF6AB108f90e7fbdf34940685C0Be07acfff091CE', '0x754704Bc059F8C67012fEd69BC8A327a5aafb603'],
-    ['arc', 5042, '0xF17d322350561Cc5A3554c22197ca648D4A4B956', '0x3600000000000000000000000000000000000000']
-  ] as const)(
-    'resolves the %s mainnet instance — shared token, chain-specific Centrifuge vault and USDC',
-    (chain, chainId, centrifugeVaultAddress, usdcAddress) => {
-      expect(defaultIdentityOn(chain)).toEqual({
-        key: 'zsmb',
-        symbol: 'zSMB',
-        decimals: 18,
-        poolId: '281474976710674',
-        scId: '0x00010000000000120000000000000002',
-        chain,
-        chainId,
-        shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-        centrifugeVaultAddress,
-        asset: { address: usdcAddress, symbol: 'USDC', decimals: 6 }
-      });
-    }
-  );
-
-  it('resolves the bnb mainnet instance — the one chain whose USDC is the 18-decimal Binance-Peg token', () => {
-    expect(defaultIdentityOn('bnb')).toEqual({
-      key: 'zsmb',
-      symbol: 'zSMB',
-      decimals: 18,
-      poolId: '281474976710674',
-      scId: '0x00010000000000120000000000000002',
-      chain: 'bnb',
-      chainId: 56,
-      shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-      centrifugeVaultAddress: '0x616997144B1Ae546359596311853A7Da297CbAe2',
-      asset: { address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', symbol: 'USDC', decimals: 18 }
-    });
-  });
-
   it('resolves the second testnet chain with its deterministically shared token address', () => {
     expect(defaultIdentityOn('base-sepolia')).toEqual({
       key: 'zsmb',
@@ -262,45 +178,22 @@ describe('share-class catalog', () => {
     ]);
   });
 
-  it("lists Ethereum's three mainnet vaults in product order — USDC first, then Tether's legacy-approval USDT, then USD1", () => {
-    const identities = listShareClassChainIdentities({ chain: 'ethereum', key: 'zsmb' });
-    expect(identities.map(({ centrifugeVaultAddress, asset }) => [centrifugeVaultAddress, asset.symbol])).toEqual([
-      ['0xD3A4fe3E0d0b89fFaf43D296727540C23de6d639', 'USDC'],
-      ['0x4A60fba0Eb167f3Bf85eEf410e597397A644e2a8', 'USDT'],
-      ['0x818216d2A3AAAFfAD3060A67f4c5bc034Aa74338', 'USD1']
-    ]);
-    expect(identities[1]?.asset).toEqual({
-      address: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
-      symbol: 'USDT',
-      decimals: 6,
-      approval: 'legacy'
+  it('offers Ethereum USDC alone on mainnet — every other mainnet chain is defined but has no live vault', () => {
+    expect(listLiveChains({ environment: 'mainnet', key: 'zsmb' })).toEqual(['ethereum']);
+    expect(defaultIdentityOn('ethereum')).toEqual({
+      key: 'zsmb',
+      symbol: 'zSMB',
+      decimals: 18,
+      poolId: '281474976710674',
+      scId: '0x00010000000000120000000000000002',
+      chain: 'ethereum',
+      chainId: 1,
+      shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
+      centrifugeVaultAddress: '0xD3A4fe3E0d0b89fFaf43D296727540C23de6d639',
+      asset: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', decimals: 6 }
     });
-    // The class-wide listing dedupes by product symbol: USDT0 and USDt read as USDT.
-    expect(listDepositAssets({ environment: 'mainnet', key: 'zsmb' }).map(({ symbol }) => symbol)).toEqual([
-      'USDC',
-      'USDT',
-      'USD1'
-    ]);
-  });
-
-  it("marks Ethereum's USDT as the book's only legacy-approval asset, and names the on-chain symbol only where it differs", () => {
-    const mainnetAssets = listLiveChains({ environment: 'mainnet', key: 'zsmb' }).flatMap((chain) =>
-      listShareClassChainIdentities({ chain, key: 'zsmb' }).map(({ asset }) => ({ chain, ...asset }))
-    );
-
-    expect(
-      mainnetAssets.filter(({ approval }) => approval === 'legacy').map(({ chain, symbol }) => [chain, symbol])
-    ).toEqual([['ethereum', 'USDT']]);
-    expect(
-      mainnetAssets
-        .filter(({ onChainSymbol }) => onChainSymbol)
-        .map(({ chain, onChainSymbol }) => [chain, onChainSymbol])
-    ).toEqual([
-      ['arbitrum', 'USD₮0'],
-      ['avalanche', 'USDt'],
-      ['hyperliquid', 'USD₮0'],
-      ['xlayer', 'USD₮0']
-    ]);
+    expect(listShareClassChainIdentities({ chain: 'ethereum', key: 'zsmb' })).toHaveLength(1);
+    expect(listDepositAssets({ environment: 'mainnet', key: 'zsmb' }).map(({ symbol }) => symbol)).toEqual(['USDC']);
   });
 
   it('rejects prototype-chain keys with the boundary error, not a TypeError', () => {
@@ -361,6 +254,14 @@ describe('share-class catalog', () => {
     expect(listLiveChains({ environment: 'testnet', key: 'live' }, book)).toEqual(['sepolia']);
     expect(listLiveChains({ environment: 'testnet', key: 'staged' }, book)).toEqual([]);
     expect(listLiveChains({ environment: 'mainnet', key: 'live' }, book)).toEqual([]);
+  });
+
+  it('activates only the chains some class is live on — a staged or absent chain stays off', () => {
+    expect(listActiveChains('testnet', book)).toEqual(['sepolia']);
+    expect(listActiveChains('mainnet', book)).toEqual([]);
+    // The real book: mainnet defines eleven chains but serves Ethereum alone.
+    expect(listActiveChains('mainnet')).toEqual(['ethereum']);
+    expect(listActiveChains('testnet')).toEqual(['sepolia', 'base-sepolia']);
   });
 
   it('lists the distinct deposit assets of a class, deduped by symbol in chain order', () => {

@@ -10,8 +10,8 @@ import { type TransactionReceiptJob } from './centrifuge-tx-receipt-job';
 vi.mock('@zivoe/ui/core/sonner', () => ({ toast: vi.fn(), Toaster: () => null }));
 
 // Lets a test stand in an 18-decimal USDC (BNB Smart Chain's Binance-Peg
-// shape) on ANY chain id: BNB is the catalog's only such chain today, and the
-// renderers must scale by the event chain's instance, never by a constant.
+// shape, retired for now) on ANY chain id: the renderers must scale by the
+// event chain's instance, never by a constant.
 const mocks = vi.hoisted(() => ({ eighteenDecimalUsdcChain: undefined as string | undefined }));
 vi.mock(import('@zivoe/centrifuge-indexer'), async (importOriginal) => {
   const actual = await importOriginal();
@@ -50,8 +50,8 @@ function job(overrides: Partial<TransactionReceiptJob['event']> = {}): Transacti
       centrifugeId: '1',
       tokenAmount: 4405778757590310318n,
       currencyAmount: 5000000n,
-      // Ethereum's USDC: the chain carries USDT and USD1 vaults too, so a
-      // receipt names its coin by address, as every live event does.
+      // Ethereum's USDC, named by address as every live event does — on a
+      // chain with several vaults the address is what picks the coin.
       assetAddress: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
       createdAtMs: 1786000000000,
       ...overrides
@@ -109,12 +109,17 @@ describe('buildTransactionReceiptEmail', () => {
   });
 
   it('deposit of another coin on the same chain: the receipt names it and carries its own icon', async () => {
-    // Ethereum's USDT vault — same chain, different coin, resolved by address.
-    const { email } = build({ assetAddress: '0xdac17f958d2ee523a2206206994597c13d831ec7' });
+    // Base Sepolia's EURC vault, beside its USDC one — different coin, resolved by address.
+    const { email } = build({
+      chainId: 84532,
+      chainName: 'base-sepolia',
+      explorerUrl: 'https://sepolia.basescan.org',
+      assetAddress: '0x808456652fdb597867f38412077a9182bf77359f'
+    });
     const html = await render(email);
 
-    expect(html).toContain('5.00 USDT deposited into zSMB');
-    expect(html).toContain('/email-icons/usdt.png');
+    expect(html).toContain('5.00 EURC deposited into zSMB');
+    expect(html).toContain('/email-icons/eurc.png');
     expect(html).not.toContain('USDC');
   });
 

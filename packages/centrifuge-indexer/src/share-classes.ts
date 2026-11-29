@@ -144,6 +144,11 @@ export const SHARE_CLASSES = {
       mainnet: {
         poolId: '281474976710674',
         scId: '0x00010000000000120000000000000002',
+        // Ethereum USDC only, for now. The other mainnet chains stay defined
+        // in chains.ts so a vault comes back by adding its entry here; the
+        // retired vaults (Pharos, Base, Arbitrum, Avalanche, Optimism,
+        // Hyperliquid, X Layer, BNB Chain, Monad, Arc, Ethereum USDT) are in
+        // git history.
         chains: {
           ethereum: {
             status: 'live',
@@ -152,174 +157,6 @@ export const SHARE_CLASSES = {
               {
                 address: '0xD3A4fe3E0d0b89fFaf43D296727540C23de6d639',
                 asset: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', decimals: 6 }
-              },
-              // Tether's USDT: `approve` returns nothing and reverts on a
-              // non-zero → non-zero change, hence the `legacy` approval.
-              {
-                address: '0x4A60fba0Eb167f3Bf85eEf410e597397A644e2a8',
-                asset: {
-                  address: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
-                  symbol: 'USDT',
-                  decimals: 6,
-                  approval: 'legacy'
-                }
-              },
-              {
-                address: '0x818216d2A3AAAFfAD3060A67f4c5bc034Aa74338',
-                asset: { address: '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', symbol: 'USD1', decimals: 18 }
-              }
-            ]
-          },
-          pharos: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0x63D2b3596510b95CF02D921f21BaC19d31c9A4c6',
-                asset: { address: '0xC879C018dB60520F4355C26eD1a6D572cdAC1815', symbol: 'USDC', decimals: 6 }
-              }
-            ]
-          },
-          base: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0x47902c2D7F2Ee443B5DCb2DA7cFA619b194B79d3',
-                asset: { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', decimals: 6 }
-              }
-            ]
-          },
-          arbitrum: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0x2Aed63Ebf806B9C767e94F6F305ff628B59D454E',
-                asset: { address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', symbol: 'USDC', decimals: 6 }
-              },
-              {
-                address: '0x4ae36C393DBA69cAce2bd4434B3E58A86a51Ec86',
-                asset: {
-                  address: '0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9',
-                  symbol: 'USDT',
-                  onChainSymbol: 'USD₮0',
-                  decimals: 6
-                }
-              }
-            ]
-          },
-          avalanche: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0x3CAf4235Eb6d322aB38B0C3a49abD786D1eB4b31',
-                asset: { address: '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E', symbol: 'USDC', decimals: 6 }
-              },
-              {
-                address: '0x61960C30a50DD6Db9A44656F5EbA4bD9AC47B289',
-                asset: {
-                  address: '0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7',
-                  symbol: 'USDT',
-                  onChainSymbol: 'USDt',
-                  decimals: 6
-                }
-              }
-            ]
-          },
-          optimism: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0x991de0203E455dfC4B8f38F7c333487c16aDdE55',
-                asset: { address: '0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85', symbol: 'USDC', decimals: 6 }
-              },
-              {
-                address: '0xEe9D17D2B44874fbD58D909609DFe1A44c3Bf84F',
-                asset: { address: '0x94b008aA00579c1307B0EF2c499aD98a8ce58e58', symbol: 'USDT', decimals: 6 }
-              }
-            ]
-          },
-          hyperliquid: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0x8839273d6e0901Bbb5F674F8C4CDC6f5C1915042',
-                asset: { address: '0xb88339CB7199b77E23DB6E890353E22632Ba630f', symbol: 'USDC', decimals: 6 }
-              },
-              {
-                address: '0x559cc40c8782251F03c77578EB4A44E5172174C3',
-                asset: {
-                  address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
-                  symbol: 'USDT',
-                  onChainSymbol: 'USD₮0',
-                  decimals: 6
-                }
-              }
-            ]
-          },
-          xlayer: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0xde9A47aB87ED1a08B727009AF570381f7B7F6edF',
-                asset: { address: '0xB6CEceAB302E2E4948951eE7843FC24E92933061', symbol: 'USDC', decimals: 6 }
-              },
-              {
-                address: '0x9364F02a6130ee418DA63048c4ed0cF13F8D3Dc9',
-                asset: {
-                  address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
-                  symbol: 'USDT',
-                  onChainSymbol: 'USD₮0',
-                  decimals: 6
-                }
-              }
-            ]
-          },
-          bnb: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              // Binance-Peg USD Coin and Binance-Peg USDT are both 18 decimals
-              // — BNB Smart Chain has no issuer-native USDC or USDT.
-              {
-                address: '0x616997144B1Ae546359596311853A7Da297CbAe2',
-                asset: { address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', symbol: 'USDC', decimals: 18 }
-              },
-              {
-                address: '0x77abFc98e40862922550E593E71C1c38f31E00E9',
-                asset: { address: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', decimals: 18 }
-              },
-              {
-                address: '0x818216d2A3AAAFfAD3060A67f4c5bc034Aa74338',
-                asset: { address: '0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d', symbol: 'USD1', decimals: 18 }
-              }
-            ]
-          },
-          monad: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              {
-                address: '0xF6AB108f90e7fbdf34940685C0Be07acfff091CE',
-                asset: { address: '0x754704Bc059F8C67012fEd69BC8A327a5aafb603', symbol: 'USDC', decimals: 6 }
-              }
-            ]
-          },
-          arc: {
-            status: 'live',
-            shareTokenAddress: '0x49C8919162daE24468965557C9344bA2aa8121b8',
-            centrifugeVaults: [
-              // Circle-native USDC at Arc's reserved address — also the chain's
-              // gas token (see the `arc` chain definition), so it pays the
-              // deposit's gas and the redeem message fee out of the same balance.
-              {
-                address: '0xF17d322350561Cc5A3554c22197ca648D4A4B956',
-                asset: { address: '0x3600000000000000000000000000000000000000', symbol: 'USDC', decimals: 6 }
               }
             ]
           }
@@ -586,6 +423,21 @@ export function listShareClassKeys(
   catalog: ShareClassesLike = SHARE_CLASSES
 ): Array<string> {
   return Object.keys(catalog).filter((key) => listLiveChains({ environment, key }, catalog).length > 0);
+}
+
+/**
+ * The environment's chains some share class is live on, in canonical order —
+ * what a deployment activates and verifies. A chain defined in the registry
+ * with no live vault (kept so its vaults can come back) is not among them.
+ */
+export function listActiveChains(
+  environment: CentrifugeEnvironment,
+  catalog: ShareClassesLike = SHARE_CLASSES
+): Array<CentrifugeChain> {
+  const live = new Set(
+    listShareClassKeys(environment, catalog).flatMap((key) => listLiveChains({ environment, key }, catalog))
+  );
+  return chainsOfEnvironment(environment).filter((chain) => live.has(chain));
 }
 
 /** Throws via `message` on the first duplicate — shared by the catalog and registry lint tests. */

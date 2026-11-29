@@ -29,8 +29,8 @@ export function selectorTokenOf(symbol: string): ChainSelectorToken {
 
 /**
  * A Centrifuge vault's row key: chain plus lowercased address. The address
- * alone is not unique across chains (deterministic deployment puts USD1's
- * vault at one address on several), and the deposit picker lists them all.
+ * alone is not unique across chains (deterministic deployment can put a
+ * coin's vault at one address on several), and the deposit picker lists them all.
  */
 export function identityRowId(identity: TransactionIdentity): string {
   const { chain, address } = identity.centrifugeVault;

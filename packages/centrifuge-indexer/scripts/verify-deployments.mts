@@ -30,7 +30,6 @@ import {
   CENTRIFUGE_ENVIRONMENT_FACTS,
   type CentrifugeEnvironment,
   type ResultOf,
-  chainsOfEnvironment,
   fetchCentrifugeIndexer,
   fetchCurrentShareMetrics,
   getChainDeployment,
@@ -38,6 +37,7 @@ import {
   getChainRpcUrls,
   getShareClassIdentity,
   graphql,
+  listActiveChains,
   listLiveChains,
   listShareClassChainIdentities,
   listShareClassKeys
@@ -146,7 +146,8 @@ function shapeOf({ isSyncDeposit, isSyncRedeem }: { isSyncDeposit: boolean; isSy
 async function verifyEnvironment(environment: CentrifugeEnvironment): Promise<number> {
   console.log(`\n${environment}`);
 
-  const chains = chainsOfEnvironment(environment);
+  // A chain kept in the registry with no live vault is not deployed to, so it is not verified.
+  const chains = listActiveChains(environment);
   const alchemyKey =
     environment === 'mainnet'
       ? process.env.NEXT_PUBLIC_MAINNET_ALCHEMY_KEY
