@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Notifications | Zivoe' };
 /** The signed-in person's email preferences: the same form `/unsubscribe` shows an emailed link. Settings opens here. */
 export default async function NotificationsPage() {
   const { user } = await verifyOnboarded();
-  const preferences = await getEmailPreferences({ userId: user.id, email: user.email });
+  const preferences = await getEmailPreferences({ userId: user.id });
 
   return <EmailPreferencesForm initialPreferences={preferences} token={null} variant="settings" />;
 }

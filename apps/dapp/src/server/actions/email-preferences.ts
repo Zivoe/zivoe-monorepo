@@ -10,7 +10,6 @@ import {
   resolveUnsubscribeActor,
   saveAppEmailPreferences
 } from '@/server/data/email-preferences';
-import { syncBeehiivNewsletterPreference } from '@/server/utils/beehiiv';
 
 import { handlePromise } from '@/lib/utils';
 
@@ -93,17 +92,9 @@ export async function saveEmailPreferencesAction(input: {
   const shouldSyncNewsletter = requestedNewsletter !== undefined && requestedNewsletter !== currentNewsletter;
 
   if (shouldSyncNewsletter) {
-    const { err: syncErr } = await handlePromise(
-      syncBeehiivNewsletterPreference({ email: actor.email, subscribed: requestedNewsletter })
-    );
-
-    if (syncErr) {
-      Sentry.captureException(syncErr, {
-        ...sentryContext,
-        tags: { ...sentryContext.tags, flow: 'save-email-preferences-sync-beehiiv' }
-      });
-      return { error: 'Newsletter preference could not be updated right now. Please try again.' };
-    }
+    // TODO(newsletter): Connect the provider that replaces Beehiiv: subscribe or unsubscribe `actor.email`.
+    // The toggle is hidden until then (NEWSLETTER_ENABLED), so nothing reaches this.
+    return { error: 'Newsletter preference could not be updated right now. Please try again.' };
   }
 
   const data: EmailPreferences = {

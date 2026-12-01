@@ -9,8 +9,8 @@ the human setting that up. Code: `apps/dapp/src/app/api/agent-sign-in/`, identit
 - `AGENT_ACCOUNT`: email `alex+agent@zivoe.com`, name "Agent". The mailbox is Alex's inbox.
 - An ordinary user: no wallet, no KYC, no admin role. Nothing is skipped for it. The welcome
   email, the onboarding reminder and Telegram notifications fire exactly as for a customer, so a
-  run through a flow can be verified from the mailbox and the notification chat. The newsletter
-  subscription only runs in production, for every user. PostHog runs on every Vercel deployment:
+  run through a flow can be verified from the mailbox and the notification chat. There is no
+  newsletter subscription at sign-up while the newsletter is off. PostHog runs on every Vercel deployment:
   previews report to the "Zivoe - staging" project, production to "Zivoe", local runs to none.
 - A wallet link is permanent for the agent too. Once the agent is approved and signs on the
   Wallets step, that address belongs to the agent account for good on that database, and neither
@@ -112,7 +112,7 @@ There is no agent route in production, by decision. The agent signs in like anyo
 - PostHog events from a preview land in the "Zivoe - staging" project, under the agent's user id.
   Headless Chromium counts as a bot to posthog-js, which drops its events: a script must replace
   "HeadlessChrome" in the user agent and the brand list, and mask `navigator.webdriver`, to see
-  client events. Server events land either way. The newsletter subscription is disabled outside production.
+  client events. Server events land either way.
 
 ## Responses and what they mean
 

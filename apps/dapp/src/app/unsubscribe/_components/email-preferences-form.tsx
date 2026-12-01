@@ -11,6 +11,13 @@ import { type EmailPreferences } from '@/server/data/email-preferences';
 
 import { useSaveEmailPreferences } from '@/app/unsubscribe/_hooks/useSaveEmailPreferences';
 
+/**
+ * The newsletter is off until a provider replaces Beehiiv, so its toggle is hidden.
+ * TODO(newsletter): Connect the provider that replaces Beehiiv (server/data and server/actions
+ * email-preferences, and the sign-up hook in server/auth.ts), then turn this on.
+ */
+const NEWSLETTER_ENABLED = false;
+
 type SaveEmailPreferencesInput = {
   currentNewsletter: boolean | null;
   currentProductTips: boolean;
@@ -21,7 +28,7 @@ type SaveEmailPreferencesInput = {
 };
 
 /**
- * The three email toggles and Save. `standalone` is `/unsubscribe`'s card, reached from an email with or
+ * The email toggles and Save. `standalone` is `/unsubscribe`'s card, reached from an email with or
  * without a session; `settings` is Settings → Notifications, with its heading and Save above the card.
  */
 export default function EmailPreferencesForm({
@@ -68,17 +75,23 @@ export default function EmailPreferencesForm({
       selected: preferences.productTips,
       onChange: (selected: boolean) => setPreferences((current) => ({ ...current, productTips: selected }))
     },
-    {
-      title: ROW_COPY.newsletter.title,
-      description:
-        preferences.newsletter === null
-          ? 'Newsletter preference is temporarily unavailable. Please try again later.'
-          : ROW_COPY.newsletter.description,
-      selected: preferences.newsletter ?? false,
-      isDisabled: preferences.newsletter === null,
-      onChange: (selected: boolean) =>
-        setPreferences((current) => (current.newsletter === null ? current : { ...current, newsletter: selected }))
-    }
+    ...(NEWSLETTER_ENABLED
+      ? [
+          {
+            title: ROW_COPY.newsletter.title,
+            description:
+              preferences.newsletter === null
+                ? 'Newsletter preference is temporarily unavailable. Please try again later.'
+                : ROW_COPY.newsletter.description,
+            selected: preferences.newsletter ?? false,
+            isDisabled: preferences.newsletter === null,
+            onChange: (selected: boolean) =>
+              setPreferences((current) =>
+                current.newsletter === null ? current : { ...current, newsletter: selected }
+              )
+          }
+        ]
+      : [])
   ];
 
   const list = (
