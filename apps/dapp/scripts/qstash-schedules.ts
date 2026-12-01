@@ -10,6 +10,7 @@ import { Client, type CreateScheduleRequest } from '@upstash/qstash';
 
 import {
   CENTRIFUGE_TX_MONITOR_CRON,
+  HOLDINGS_ENABLED,
   KYC_RECONCILE_CRON,
   KYC_WEBHOOK_DRIFT_CRON,
   QSTASH_JOB_LABELS,
@@ -22,6 +23,8 @@ type ScheduleConfig = Required<
   Pick<CreateScheduleRequest, 'scheduleId' | 'cron' | 'retries' | 'failureCallback' | 'label'>
 > & {
   destination: string;
+  // false: sync leaves the schedule out and deletes it if it already exists.
+  enabled?: boolean;
 };
 
 const SCHEDULES: Array<ScheduleConfig> = [
@@ -31,7 +34,8 @@ const SCHEDULES: Array<ScheduleConfig> = [
     cron: '0 */6 * * *', // Every 6 hours
     retries: 1,
     failureCallback: '/api/qstash/failure',
-    label: QSTASH_JOB_LABELS.monitorRefreshHoldings
+    label: QSTASH_JOB_LABELS.monitorRefreshHoldings,
+    enabled: HOLDINGS_ENABLED
   },
   {
     destination: '/api/monitor/centrifuge-transactions',
@@ -83,9 +87,10 @@ async function sync() {
     process.exit(1);
   }
 
-  console.log(`Syncing ${SCHEDULES.length} schedule(s) to ${baseUrl}...\n`);
+  const enabledSchedules = SCHEDULES.filter((schedule) => schedule.enabled !== false);
+  console.log(`Syncing ${enabledSchedules.length} schedule(s) to ${baseUrl}...\n`);
 
-  for (const schedule of SCHEDULES) {
+  for (const schedule of enabledSchedules) {
     const destination = `${baseUrl}${schedule.destination}`;
     const failureCallback = getQstashFailureCallback(baseUrl);
 
@@ -107,13 +112,13 @@ async function sync() {
     console.log();
   }
 
-  // Reconcile: a schedule for this app that is no longer listed above would
-  // otherwise keep firing into a deleted route forever. Sentry cron monitors
-  // have no equivalent sweep — when a checking-in route is deleted, its
-  // monitor must be removed by hand in the Sentry UI or it flags missed
-  // check-ins indefinitely (the legacy producer's 'network-hourly-cron'
-  // monitor needs exactly that at cutover).
-  const managedIds = new Set<string>(SCHEDULES.map((schedule) => schedule.scheduleId));
+  // Reconcile: a schedule for this app that is no longer listed above, or is
+  // disabled, would otherwise keep firing into a deleted or closed route
+  // forever. Sentry cron monitors have no equivalent sweep — when a
+  // checking-in route is deleted, its monitor must be removed by hand in the
+  // Sentry UI or it flags missed check-ins indefinitely (the legacy
+  // producer's 'network-hourly-cron' monitor needs exactly that at cutover).
+  const managedIds = new Set<string>(enabledSchedules.map((schedule) => schedule.scheduleId));
   const existing = await client.schedules.list();
   const stale = existing.filter(
     (schedule) =>
@@ -125,7 +130,7 @@ async function sync() {
     console.log(`  Removed stale schedule: ${schedule.scheduleId} (${schedule.destination})`);
   }
 
-  console.log(`Done! ${SCHEDULES.length} schedule(s) synced, ${stale.length} stale removed.`);
+  console.log(`Done! ${enabledSchedules.length} schedule(s) synced, ${stale.length} stale removed.`);
 }
 
 async function list() {

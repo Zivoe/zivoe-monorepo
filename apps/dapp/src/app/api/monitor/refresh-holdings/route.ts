@@ -6,9 +6,9 @@ import { count, eq, isNull, lt, or, sql } from 'drizzle-orm';
 import { walletConnection, walletHoldings } from '@zivoe/database/schema';
 
 import { db } from '@/server/clients/db';
-import { MAX_ACCOUNTS_PER_QUERY, fetchPortfolios } from '@/server/clients/zapper';
+import { MAX_ADDRESSES_PER_QUERY, fetchPortfolios } from '@/server/clients/holdings';
 
-import { withQstashSignature } from '@/lib/qstash';
+import { HOLDINGS_ENABLED, withQstashSignature } from '@/lib/qstash';
 import { ApiError, roundTo4, withErrorHandler } from '@/lib/utils';
 
 import { type ApiResponse } from '../../utils';
@@ -98,7 +98,7 @@ const handler = async (_req: NextRequest): ApiResponse<RefreshResult> => {
 
     // TODO: When wallet count exceeds FANOUT_THRESHOLD, convert this cron into an orchestrator.
     // Use qstash.batchJSON() to publish all batches in a single HTTP request to /api/monitor/refresh-holdings-batch.
-    // Each worker gets its own 60s budget. Stagger with delay param to avoid Zapper rate limits.
+    // Each worker gets its own 60s budget. Stagger with delay param to avoid provider rate limits.
     // Cap at ~500 addresses per run (ORDER BY stalest first) to avoid thundering herd.
     if (addresses.length >= FANOUT_THRESHOLD) {
       Sentry.captureException(
@@ -119,11 +119,11 @@ const handler = async (_req: NextRequest): ApiResponse<RefreshResult> => {
     let batchErrors = 0;
     let firstBatchError: unknown = undefined;
     const failedBatches: Array<{ batchIndex: number; batchSize: number }> = [];
-    const totalBatches = Math.ceil(addresses.length / MAX_ACCOUNTS_PER_QUERY);
+    const totalBatches = Math.ceil(addresses.length / MAX_ADDRESSES_PER_QUERY);
 
-    for (let i = 0; i < addresses.length; i += MAX_ACCOUNTS_PER_QUERY) {
-      const batchIndex = Math.floor(i / MAX_ACCOUNTS_PER_QUERY) + 1;
-      const batch = addresses.slice(i, i + MAX_ACCOUNTS_PER_QUERY);
+    for (let i = 0; i < addresses.length; i += MAX_ADDRESSES_PER_QUERY) {
+      const batchIndex = Math.floor(i / MAX_ADDRESSES_PER_QUERY) + 1;
+      const batch = addresses.slice(i, i + MAX_ADDRESSES_PER_QUERY);
 
       try {
         Sentry.addBreadcrumb({
@@ -136,17 +136,17 @@ const handler = async (_req: NextRequest): ApiResponse<RefreshResult> => {
         const portfolios = await fetchPortfolios(batch);
 
         Sentry.addBreadcrumb({
-          category: 'zapper',
-          message: `Zapper response received for batch ${batchIndex}`,
+          category: 'holdings',
+          message: `Holdings provider response received for batch ${batchIndex}`,
           data: { portfoliosReturned: portfolios.size },
           level: 'info'
         });
 
         const values = [...portfolios.entries()].map(([address, portfolio]) => ({
           address,
-          totalValueUsd: roundTo4(portfolio.tokenBalanceUSD + portfolio.appBalanceUSD),
-          tokenBalanceUsd: roundTo4(portfolio.tokenBalanceUSD),
-          defiBalanceUsd: roundTo4(portfolio.appBalanceUSD),
+          totalValueUsd: roundTo4(portfolio.tokenBalanceUsd + portfolio.defiBalanceUsd),
+          tokenBalanceUsd: roundTo4(portfolio.tokenBalanceUsd),
+          defiBalanceUsd: roundTo4(portfolio.defiBalanceUsd),
           holdingsUpdatedAt: sql`now()`
         }));
 
@@ -179,8 +179,8 @@ const handler = async (_req: NextRequest): ApiResponse<RefreshResult> => {
         });
       }
 
-      // Delay between batches to avoid potential Zapper rate limits
-      if (i + MAX_ACCOUNTS_PER_QUERY < addresses.length) {
+      // Delay between batches to avoid provider rate limits
+      if (i + MAX_ADDRESSES_PER_QUERY < addresses.length) {
         await new Promise((r) => setTimeout(r, 500));
       }
     }
@@ -250,6 +250,10 @@ const handler = async (_req: NextRequest): ApiResponse<RefreshResult> => {
   }
 };
 
-export const POST = withQstashSignature(async (req: NextRequest) => {
+const signedPost = withQstashSignature(async (req: NextRequest) => {
   return withErrorHandler('Error refreshing wallet holdings', handler)(req);
 });
+
+// Off while no holdings provider is connected: the route answers as if it did not exist.
+export const POST = async (req: NextRequest) =>
+  HOLDINGS_ENABLED ? signedPost(req) : new Response(null, { status: 404 });

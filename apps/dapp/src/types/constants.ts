@@ -17,9 +17,6 @@ export type DisplayedDepositToken = DepositToken | 'USDT';
 /** Every catalogued share token symbol — grows with the catalog, never by hand. */
 export type ShareToken = ShareClassSymbol;
 
-/** Any token the product displays — deposit assets and share tokens (the portfolio lists both). */
-export type Token = DepositToken | ShareToken;
-
 /** The legal PDFs in force (LATEST_LEGAL_DOCS_VERSION). */
 export const LINKS = {
   TERMS_OF_USE: legalDocUrl({ doc: 'termsOfUse' }),

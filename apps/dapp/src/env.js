@@ -12,7 +12,6 @@ export const env = createEnv({
     UPSTASH_REDIS_REST_TOKEN: z.string(),
     SENTRY_AUTH_TOKEN: z.string().optional(),
     ZIVOE_API_KEY: z.string(),
-    ZAPPER_API_KEY: z.string(),
     CHAINALYSIS_API_KEY: z.string(),
     // PostHog project secret API key with the `feature_flag:read` scope (the "Local feature flag
     // evaluation" preset; never the public `phc_` key): lets the server evaluate flags locally.
@@ -114,7 +113,6 @@ export const env = createEnv({
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
     NEXT_PUBLIC_INTERCOM_APP_ID: process.env.NEXT_PUBLIC_INTERCOM_APP_ID,
     ZIVOE_API_KEY: process.env.ZIVOE_API_KEY,
-    ZAPPER_API_KEY: process.env.ZAPPER_API_KEY,
     CHAINALYSIS_API_KEY: process.env.CHAINALYSIS_API_KEY,
     POSTHOG_FEATURE_FLAGS_KEY: process.env.POSTHOG_FEATURE_FLAGS_KEY,
 

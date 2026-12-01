@@ -38,6 +38,15 @@ export const WALLET_LINK_RECONCILE_STEP_MINUTES = 15;
 export const WALLET_LINK_RECONCILE_CRON = `*/${WALLET_LINK_RECONCILE_STEP_MINUTES} * * * *`;
 export const WALLET_LINK_RECONCILE_PATH = '/api/wallet-link/reconcile';
 /**
+ * Wallet holdings (server/clients/holdings) are off until a provider replaces
+ * Zapper: the holdings routes answer 404, the refresh cron is left out of
+ * `pnpm schedules:sync`, and connecting a wallet publishes no fetch. Kept here,
+ * not in the provider module, so the schedules script can read it without
+ * loading server code.
+ */
+// TODO(holdings): Turn on once a provider replaces Zapper.
+export const HOLDINGS_ENABLED = false;
+/**
  * The query parameter that marks a reconcile run published by hand or on an
  * event rather than by the schedule: it sweeps like any run, but the
  * schedule's Sentry monitor and the daily digest belong to scheduled runs.

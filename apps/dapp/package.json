@@ -45,7 +45,6 @@
     "country-list": "^2.4.1",
     "drizzle-orm": "^0.45.3",
     "jotai": "^2.12.5",
-    "ky": "^1.14.2",
     "next": "16.4.6",
     "persona-react": "6.7.0",
     "postgres": "^3.4.5",
