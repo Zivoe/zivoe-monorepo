@@ -38,7 +38,8 @@ export default function FAQPage() {
 
 function Faq() {
   return (
-    <div className="relative">
+    // Clips the tower's overhang, which would otherwise paint over the footer.
+    <div className="relative overflow-clip">
       <Container className="gap-10 px-4 pt-12 pb-2 sm:px-10 lg:flex-row lg:pt-40 lg:pb-28 xl:gap-30 xl:px-43">
         <div className="flex w-full flex-col gap-4 lg:max-w-110">
           <h1 className="text-h4 text-primary lg:text-h2">Your Questions, Answered</h1>

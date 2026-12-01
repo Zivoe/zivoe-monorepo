@@ -10,8 +10,9 @@ the human setting that up. Code: `apps/dapp/src/app/api/agent-sign-in/`, identit
 - An ordinary user: no wallet, no KYC, no admin role. Nothing is skipped for it. The welcome
   email, the onboarding reminder and Telegram notifications fire exactly as for a customer, so a
   run through a flow can be verified from the mailbox and the notification chat. There is no
-  newsletter subscription at sign-up while the newsletter is off. PostHog runs on every Vercel deployment:
-  previews report to the "Zivoe - staging" project, production to "Zivoe", local runs to none.
+  newsletter subscription at sign-up while the newsletter is off. PostHog runs on every Vercel
+  deployment: previews report to the "Zivoe - staging" project, production to "Zivoe", local runs
+  to none.
 - A wallet link is permanent for the agent too. Once the agent is approved and signs on the
   Wallets step, that address belongs to the agent account for good on that database, and neither
   the link nor the agent can be deleted. Sign only with a throwaway wallet, never one a person

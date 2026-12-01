@@ -51,6 +51,13 @@ export async function saveEmailPreferencesAction(input: {
   if (actorResult.status === 'unauthorized') return { error: 'Unauthorized request.' };
   const actor = actorResult.actor;
 
+  // TODO(newsletter): Connect the provider that replaces Beehiiv: subscribe or unsubscribe `actor.email` when
+  // `newsletter` differs from `currentNewsletter`. The toggle is hidden until then (NEWSLETTER_ENABLED), so
+  // any newsletter value is refused before anything is written.
+  if (parsedInput.data.newsletter !== undefined) {
+    return { error: 'The newsletter is currently unavailable.' };
+  }
+
   const sentryContext = {
     tags: { source: 'SERVER' as const, flow: 'save-email-preferences' },
     extra: { actorSource: actor.source, userId: actor.userId }
@@ -85,21 +92,9 @@ export async function saveEmailPreferencesAction(input: {
     updatedAppPreferences = savedAppPreferences;
   }
 
-  const currentNewsletter = parsedInput.data.currentNewsletter;
-  const requestedNewsletter = parsedInput.data.newsletter;
-
-  const newsletter: EmailPreferences['newsletter'] = requestedNewsletter ?? currentNewsletter;
-  const shouldSyncNewsletter = requestedNewsletter !== undefined && requestedNewsletter !== currentNewsletter;
-
-  if (shouldSyncNewsletter) {
-    // TODO(newsletter): Connect the provider that replaces Beehiiv: subscribe or unsubscribe `actor.email`.
-    // The toggle is hidden until then (NEWSLETTER_ENABLED), so nothing reaches this.
-    return { error: 'Newsletter preference could not be updated right now. Please try again.' };
-  }
-
   const data: EmailPreferences = {
     ...updatedAppPreferences,
-    newsletter
+    newsletter: null
   };
 
   return { success: true, data };

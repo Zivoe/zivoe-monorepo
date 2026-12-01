@@ -164,10 +164,12 @@ export function EmailPreferencesSettingsSkeleton() {
       }
       list={
         <PreferenceList
-          rows={Object.values(ROW_COPY).map((row) => ({
-            ...row,
-            control: <Skeleton className="h-7 w-12 shrink-0 rounded-full" />
-          }))}
+          rows={Object.entries(ROW_COPY)
+            .filter(([key]) => NEWSLETTER_ENABLED || key !== 'newsletter')
+            .map(([, row]) => ({
+              ...row,
+              control: <Skeleton className="h-7 w-12 shrink-0 rounded-full" />
+            }))}
         />
       }
     />
