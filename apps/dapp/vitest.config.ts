@@ -15,6 +15,9 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
-    setupFiles: ['./src/test/setup.ts']
+    setupFiles: ['./src/test/setup.ts'],
+    // Node 25+ defines its own `localStorage` global, which is undefined without
+    // --localstorage-file and hides jsdom's. Turn it off so jsdom's applies.
+    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } }
   }
 });
