@@ -31,7 +31,7 @@
   "devDependencies": {
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/eslint": "^9.6.1",
-    "@types/node": "^22.13.5",
+    "@types/node": "^26.6.11",
     "@zivoe/eslint-config": "workspace:*",
     "@zivoe/prettier-config": "workspace:*",
     "@zivoe/ts-config": "workspace:*",
