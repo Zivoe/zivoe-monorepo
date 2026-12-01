@@ -17,7 +17,6 @@ import { WITH_TURNSTILE } from '@/types/constants';
 
 import { captureServerEvent } from '@/server/utils/analytics';
 import { BASE_URL, ORIGINS, PRODUCTION_ORIGIN } from '@/server/utils/base-url';
-import { subscribeToBeehiiv } from '@/server/utils/beehiiv';
 import { googleVouchesFor } from '@/server/utils/google-email';
 import { sendOTPEmail } from '@/server/utils/send-email';
 
@@ -291,19 +290,10 @@ export const authOptions = {
 
         after: async (user) => {
           after(async () => {
-            const flows = ['sign-up-subscribe-newsletter', 'sign-up-schedule-reminder', 'sign-up-posthog-capture'];
+            const flows = ['sign-up-schedule-reminder', 'sign-up-posthog-capture'];
 
+            // TODO(newsletter): Connect the provider that replaces Beehiiv: subscribe production sign-ups here.
             const results = await Promise.allSettled([
-              // One Beehiiv publication serves every environment, so only production
-              // sign-ups reach the real newsletter list.
-              env.NEXT_PUBLIC_ENV === 'production'
-                ? subscribeToBeehiiv({
-                    email: user.email,
-                    utmSource: 'dapp-v2',
-                    sendWelcomeEmail: false
-                  })
-                : Promise.resolve(),
-
               // Nudges users who signed up but never completed onboarding; the
               // route no-ops if they finished in the meantime.
               qstash.publishJSON({

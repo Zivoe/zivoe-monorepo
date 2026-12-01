@@ -1,12 +1,10 @@
 import 'server-only';
 
-import * as Sentry from '@sentry/nextjs';
 import { eq, sql } from 'drizzle-orm';
 
 import { user, userEmailPreferences } from '@zivoe/database/schema';
 
 import { db } from '@/server/clients/db';
-import { getBeehiivNewsletterPreference } from '@/server/utils/beehiiv';
 import {
   type UnsubscribeBucket,
   doesUnsubscribeTokenMatchEmail,
@@ -99,19 +97,15 @@ export async function getAppEmailPreferences({ userId }: { userId: string }): Pr
 }
 
 /**
- * Everything the preferences form shows: the app's own toggles, and the newsletter as Beehiiv has it. Beehiiv
- * being down does not take the page with it: the newsletter reads null, which the form shows as unavailable.
- * Throws when the app's own toggles cannot be read.
+ * Everything the preferences form shows: the app's own toggles, and the newsletter. The newsletter reads null
+ * (unavailable) while no provider is connected. Throws when the app's own toggles cannot be read.
  */
-export async function getEmailPreferences({ userId, email }: { userId: string; email: string }) {
-  const [appPreferences, newsletter] = await Promise.all([
-    getAppEmailPreferences({ userId }),
-    getBeehiivNewsletterPreference(email).catch((error: unknown) => {
-      Sentry.captureException(error, { tags: { source: 'SERVER', flow: 'newsletter-preference' } });
-      return null;
-    })
-  ]);
-  return { ...appPreferences, newsletter } satisfies EmailPreferences;
+export async function getEmailPreferences({ userId }: { userId: string }) {
+  const appPreferences = await getAppEmailPreferences({ userId });
+
+  // TODO(newsletter): Connect the provider that replaces Beehiiv: read the user's subscription by email,
+  // and keep the page up (null) when the provider is down.
+  return { ...appPreferences, newsletter: null } satisfies EmailPreferences;
 }
 
 export async function saveAppEmailPreferences({

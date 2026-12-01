@@ -16,19 +16,19 @@ export default function UnsubscribeLoading() {
         </>
       }
     >
-      {/* EmailPreferencesForm: three preference rows, Save, and the note under the card. */}
+      {/* EmailPreferencesForm: two preference rows, Save, and the note under the card.
+          TODO(newsletter): Add back the Newsletter row ({ title: 'w-24', wraps: true }) with the toggle. */}
       <div className="mx-auto max-w-157.5">
         <LoadingStatus />
 
         <div className="rounded-2xl bg-surface-elevated p-2">
           <div className="rounded-xl bg-surface-base p-4 shadow-xs">
             <div className="flex flex-col">
-              {/* The first and last descriptions run to a second line below `sm`. */}
+              {/* The first description runs to a second line below `sm`. */}
               {[
                 { title: 'w-44', wraps: true },
-                { title: 'w-28', wraps: false },
-                { title: 'w-24', wraps: true }
-              ].map(({ title, wraps }, index) => (
+                { title: 'w-28', wraps: false }
+              ].map(({ title, wraps }, index, rows) => (
                 <div key={title}>
                   <div className="flex items-center justify-between gap-4 py-4">
                     <div className="flex-1">
@@ -42,7 +42,7 @@ export default function UnsubscribeLoading() {
                     </div>
                     <Skeleton className="h-7 w-12 rounded-full" />
                   </div>
-                  {index < 2 && <div className="border-t border-default" />}
+                  {index < rows.length - 1 && <div className="border-t border-default" />}
                 </div>
               ))}
 

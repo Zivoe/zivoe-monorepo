@@ -38,7 +38,10 @@ export default function FAQPage() {
 
 function Faq() {
   return (
-    <div className="relative">
+    // The tower (lg+) is pinned to this section's bottom, so on wide screens, where the questions fit on one line
+    // and the section gets shorter, it would rise into the intro text: the min height keeps it below. The clip stops
+    // its overhang painting over the footer.
+    <div className="relative overflow-clip lg:min-h-264">
       <Container className="gap-10 px-4 pt-12 pb-2 sm:px-10 lg:flex-row lg:pt-40 lg:pb-28 xl:gap-30 xl:px-43">
         <div className="flex w-full flex-col gap-4 lg:max-w-110">
           <h1 className="text-h4 text-primary lg:text-h2">Your Questions, Answered</h1>

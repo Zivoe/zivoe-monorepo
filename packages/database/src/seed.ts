@@ -21,8 +21,8 @@ const LATEST_LEGAL_DOCS_VERSION = '2026-10-19';
 // Reads DATABASE_URL from the environment, falling back to packages/database/.env like the
 // other db commands; an explicit `DATABASE_URL=… pnpm … db:seed` wins. Only the agent's own
 // rows are touched, and the target host is printed before anything is written. Writes go
-// through drizzle directly, so the dapp's sign-up side effects (newsletter, reminder,
-// analytics) do not fire; those belong to a real sign-in.
+// through drizzle directly, so the dapp's sign-up side effects (reminder, analytics) do not
+// fire; those belong to a real sign-in.
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;

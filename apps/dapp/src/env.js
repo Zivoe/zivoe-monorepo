@@ -35,10 +35,6 @@ export const env = createEnv({
     PERSONA_KYB_ACCOUNT_TYPE_ID: z.string(),
     PERSONA_KYB_CASE_TEMPLATE_ID: z.string(),
 
-    // Newsletter
-    BEEHIIV_PUBLICATION_ID: z.string(),
-    BEEHIIV_API_KEY: z.string(),
-
     // Database/Auth
     DATABASE_URL: z.string(),
     BETTER_AUTH_SECRET: z.string().min(32),
@@ -132,10 +128,6 @@ export const env = createEnv({
     PERSONA_KYB_ACCOUNT_TYPE_ID: process.env.PERSONA_KYB_ACCOUNT_TYPE_ID,
     PERSONA_KYB_CASE_TEMPLATE_ID: process.env.PERSONA_KYB_CASE_TEMPLATE_ID,
     NEXT_PUBLIC_PERSONA_ENVIRONMENT_ID: process.env.NEXT_PUBLIC_PERSONA_ENVIRONMENT_ID,
-
-    // Newsletter
-    BEEHIIV_PUBLICATION_ID: process.env.BEEHIIV_PUBLICATION_ID,
-    BEEHIIV_API_KEY: process.env.BEEHIIV_API_KEY,
 
     // Database/Auth
     DATABASE_URL: process.env.DATABASE_URL,

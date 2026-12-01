@@ -4,8 +4,6 @@ import { z } from 'zod';
 export const env = createEnv({
   server: {
     NODE_ENV: z.enum(['development', 'test', 'production']),
-    BEEHIIV_PUBLICATION_ID: z.string(),
-    BEEHIIV_API_KEY: z.string(),
     SENTRY_AUTH_TOKEN: z.string().optional(),
     TURNSTILE_SECRET_KEY: z.string(),
     REVALIDATE_API_KEY: z.string(),
@@ -32,8 +30,6 @@ export const env = createEnv({
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_CHAIN_ENV: process.env.NEXT_PUBLIC_CHAIN_ENV,
-    BEEHIIV_PUBLICATION_ID: process.env.BEEHIIV_PUBLICATION_ID,
-    BEEHIIV_API_KEY: process.env.BEEHIIV_API_KEY,
     SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,

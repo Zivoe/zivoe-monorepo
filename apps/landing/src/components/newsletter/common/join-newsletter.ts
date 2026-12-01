@@ -14,11 +14,14 @@ const bodySchema = z.object({
   turnstileToken: z.string()
 });
 
-export async function joinNewsletter(data: { email: string; turnstileToken: string }) {
+export async function joinNewsletter(data: {
+  email: string;
+  turnstileToken: string;
+}): Promise<{ message?: string; error?: string }> {
   const parsedBody = bodySchema.safeParse(data);
   if (!parsedBody.success) return { error: 'Email is not valid' };
 
-  const { email, turnstileToken } = parsedBody.data;
+  const { turnstileToken } = parsedBody.data;
 
   if (env.NEXT_PUBLIC_ENV === 'production') {
     const formData = new FormData();
@@ -35,32 +38,7 @@ export async function joinNewsletter(data: { email: string; turnstileToken: stri
     if (turnstileDataError || !turnstileData.success) return { error: TURNSTILE_ERROR_MESSAGE };
   }
 
-  const beehiivResponse = await handlePromise(
-    fetch(`https://api.beehiiv.com/v2/publications/${env.BEEHIIV_PUBLICATION_ID}/subscriptions`, {
-      method: 'POST',
-      body: JSON.stringify({
-        email,
-        utm_source: 'landing-page-v2',
-        send_welcome_email: true
-      }),
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.BEEHIIV_API_KEY}`
-      }
-    })
-  );
-
-  if (beehiivResponse.err || !beehiivResponse.res?.ok) return { error: 'Error joining newsletter' };
-
-  const res = (await beehiivResponse.res?.json()) as BeehiivResponse;
-  if (res.data.status === 'active') return { message: 'Already subscribed to the newsletter' };
-
-  return { message: 'Successfully joined newsletter' };
+  // TODO(newsletter): Connect the provider that replaces Beehiiv. The form is hidden until then
+  // (NEWSLETTER_ENABLED), so nothing reaches this.
+  return { error: 'Newsletter sign-up is unavailable right now' };
 }
-
-type BeehiivResponse = {
-  data: {
-    status: 'validating' | 'invalid' | 'pending' | 'active' | 'inactive' | 'needs_attention';
-  };
-};

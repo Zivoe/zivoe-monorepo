@@ -50,9 +50,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
     );
   }
 
-  const { res: preferences, err } = await handlePromise(
-    getEmailPreferences({ userId: actorResult.actor.userId, email: actorResult.actor.email })
-  );
+  const { res: preferences, err } = await handlePromise(getEmailPreferences({ userId: actorResult.actor.userId }));
   if (err || !preferences) throw new Error('Failed to load email preferences.', err ? { cause: err } : undefined);
 
   return (
