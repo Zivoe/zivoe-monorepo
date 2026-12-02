@@ -11,7 +11,6 @@ import { env } from '@/env';
 // Shared with the landing hero so both surfaces print NAV and Token Price identically.
 export { formatNav, formatTokenPrice } from '@zivoe/ui/lib/format';
 
-export const DAY_IN_SECONDS = 86400;
 export const DAYS_PER_YEAR = 365;
 
 export const truncateAddress = (address: string | undefined) => {
@@ -229,11 +228,5 @@ export function withErrorHandler(defaultErrorMessage: string, handler: (req: Nex
     return NextResponse.json({ error: errorMessage }, { status, headers });
   };
 }
-
-export const getEndOfDayUTC = (date: Date) => {
-  const d = new Date(date);
-  d.setUTCHours(23, 59, 59, 999);
-  return d;
-};
 
 export { EMAILS } from './emails';

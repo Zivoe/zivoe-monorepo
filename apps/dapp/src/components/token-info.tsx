@@ -44,7 +44,7 @@ const SHARE_TOKEN_INFO: Partial<Record<ShareToken, TokenInfo>> = Object.fromEntr
   })
 );
 
-export const TOKEN_INFO: Record<DisplayedDepositToken, TokenInfo> & Partial<Record<ShareToken, TokenInfo>> = {
+const TOKEN_INFO: Record<DisplayedDepositToken, TokenInfo> & Partial<Record<ShareToken, TokenInfo>> = {
   ...DEPOSIT_TOKEN_INFO,
   ...SHARE_TOKEN_INFO
 };

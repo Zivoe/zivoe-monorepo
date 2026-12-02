@@ -6,9 +6,9 @@ import { isAddress } from 'viem';
 import { walletHoldings } from '@zivoe/database/schema';
 
 import { db } from '@/server/clients/db';
-import { fetchPortfolios } from '@/server/clients/zapper';
+import { fetchPortfolios } from '@/server/clients/holdings';
 
-import { withQstashSignature } from '@/lib/qstash';
+import { HOLDINGS_ENABLED, withQstashSignature } from '@/lib/qstash';
 import { roundTo4, withErrorHandler } from '@/lib/utils';
 
 import { type ApiResponse } from '../../utils';
@@ -49,8 +49,8 @@ const handler = async (req: NextRequest): ApiResponse<FetchResult> => {
   const portfolios = await fetchPortfolios([normalizedAddress]);
   const portfolio = portfolios.get(normalizedAddress);
 
-  const tokenBalanceUsd = roundTo4(portfolio?.tokenBalanceUSD ?? 0);
-  const defiBalanceUsd = roundTo4(portfolio?.appBalanceUSD ?? 0);
+  const tokenBalanceUsd = roundTo4(portfolio?.tokenBalanceUsd ?? 0);
+  const defiBalanceUsd = roundTo4(portfolio?.defiBalanceUsd ?? 0);
   const totalValueUsd = roundTo4(tokenBalanceUsd + defiBalanceUsd);
 
   const holdingsData = {
@@ -78,6 +78,10 @@ const handler = async (req: NextRequest): ApiResponse<FetchResult> => {
   });
 };
 
-export const POST = withQstashSignature(async (req: NextRequest) => {
+const signedPost = withQstashSignature(async (req: NextRequest) => {
   return withErrorHandler('Error fetching wallet holdings', handler)(req);
 });
+
+// Off while no holdings provider is connected: the route answers as if it did not exist.
+export const POST = async (req: NextRequest) =>
+  HOLDINGS_ENABLED ? signedPost(req) : new Response(null, { status: 404 });

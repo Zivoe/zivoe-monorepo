@@ -35,9 +35,9 @@ if (!firstActiveChain)
 
 /**
  * The first active chain (ethereum / sepolia today) — the fallback for
- * chain-agnostic surfaces only (analytics chain_id, the archived server
- * client). NOT the flow selectors' default: those default to the Zivoe
- * Vault's own first live chain, which can differ once a launch is staged.
+ * chain-agnostic surfaces only (analytics chain_id). NOT the flow selectors'
+ * default: those default to the Zivoe Vault's own first live chain, which can
+ * differ once a launch is staged.
  */
 export const DEFAULT_CHAIN: CentrifugeChain = firstActiveChain;
 

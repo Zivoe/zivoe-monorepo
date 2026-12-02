@@ -26,7 +26,7 @@ export default function InfoSection({
   );
 }
 
-export function InfoSectionIcon({ children }: { children: ReactNode }) {
+function InfoSectionIcon({ children }: { children: ReactNode }) {
   return (
     <div className="flex w-fit items-center justify-center rounded-sm bg-element-primary-gentle p-1.25 [&_svg]:size-4 [&_svg]:text-brand">
       {children}

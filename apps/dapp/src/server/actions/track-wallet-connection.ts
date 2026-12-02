@@ -13,7 +13,7 @@ import { redis } from '@/server/clients/redis';
 import { captureServerEvent } from '@/server/utils/analytics';
 import { BASE_URL } from '@/server/utils/base-url';
 
-import { QSTASH_JOB_LABELS, getQstashFailureCallback } from '@/lib/qstash';
+import { HOLDINGS_ENABLED, QSTASH_JOB_LABELS, getQstashFailureCallback } from '@/lib/qstash';
 import { handlePromise } from '@/lib/utils';
 
 import { getUser } from '../data/auth';
@@ -80,14 +80,16 @@ export async function trackWalletConnection(wallet: { address: string; walletTyp
   if (!res[0].isNew) return { tracked: true };
 
   const [qstashResult, posthogResult] = await Promise.allSettled([
-    qstash.publishJSON({
-      url: `${BASE_URL}/api/wallets/fetch-holdings`,
-      body: { address: normalizedAddress },
-      retries: 2,
-      deduplicationId: `fetch-holdings-${normalizedAddress}`,
-      failureCallback: getQstashFailureCallback(BASE_URL),
-      label: QSTASH_JOB_LABELS.walletFetchHoldings
-    }),
+    HOLDINGS_ENABLED
+      ? qstash.publishJSON({
+          url: `${BASE_URL}/api/wallets/fetch-holdings`,
+          body: { address: normalizedAddress },
+          retries: 2,
+          deduplicationId: `fetch-holdings-${normalizedAddress}`,
+          failureCallback: getQstashFailureCallback(BASE_URL),
+          label: QSTASH_JOB_LABELS.walletFetchHoldings
+        })
+      : Promise.resolve(),
     captureServerEvent({
       distinctId: user.id,
       event: 'wallet_connected',
